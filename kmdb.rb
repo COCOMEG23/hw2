@@ -28,8 +28,116 @@
 # - Insert the "Batman" sample data using ruby code. Do not use hard-coded ids.
 #   Delete any existing data beforehand so that each run of this script does not
 #   create duplicate data. (5 points)
+Role.destroy_all
+Movie.destroy_all
+Actor.destroy_all
+Studio.destroy_all
+Agent.destroy_all
+
+#Studios
+warner = Studio.new
+warner["name"] = "Warner Bros."
+warner.save
+#Movies
+movie = Movie.new
+movie["title"] = "Batman Begins"
+movie["year_released"] = 2005
+movie["rated"] = "PG-13"
+movie["studio_id"] = Studio.find_by({"name" => "Warner Bros."})["id"]
+movie.save
+
+movie = Movie.new
+movie["title"] = "The Dark Knight"
+movie["year_released"] = 2008
+movie["rated"] = "PG-13"
+movie["studio_id"] = Studio.find_by({"name" => "Warner Bros."})["id"]
+movie.save
+
+movie = Movie.new
+movie["title"] = "The Dark Knight Rises"
+movie["year_released"] = 2012
+movie["rated"] = "PG-13"
+movie["studio_id"] = Studio.find_by({"name" => "Warner Bros."})["id"]
+movie.save
+#Actors
+["Christian Bale", "Michael Caine", "Liam Neeson", "Katie Holmes",
+ "Gary Oldman", "Heath Ledger", "Aaron Eckhart", "Maggie Gyllenhaal",
+ "Tom Hardy", "Joseph Gordon-Levitt", "Anne Hathaway"].each do |actor_name|
+  actor = Actor.new
+  actor["name"] = actor_name
+  actor.save
+end
+# Helper to insert roles cleanly
+def add_role(movie_title, actor_name, character_name)
+  role = Role.new
+  role["movie_id"] = Movie.find_by({"title" => movie_title})["id"]
+  role["actor_id"] = Actor.find_by({"name" => actor_name})["id"]
+  role["character_name"] = character_name
+  role.save
+end
+
+# Batman Begins roles
+add_role("Batman Begins", "Christian Bale", "Bruce Wayne")
+add_role("Batman Begins", "Michael Caine", "Alfred")
+add_role("Batman Begins", "Liam Neeson", "Ra's Al Ghul")
+add_role("Batman Begins", "Katie Holmes", "Rachel Dawes")
+add_role("Batman Begins", "Gary Oldman", "Commissioner Gordon")
+
+# The Dark Knight roles
+add_role("The Dark Knight", "Christian Bale", "Bruce Wayne")
+add_role("The Dark Knight", "Heath Ledger", "Joker")
+add_role("The Dark Knight", "Aaron Eckhart", "Harvey Dent")
+add_role("The Dark Knight", "Michael Caine", "Alfred")
+add_role("The Dark Knight", "Maggie Gyllenhaal", "Rachel Dawes")
+
+# The Dark Knight Rises roles
+add_role("The Dark Knight Rises", "Christian Bale", "Bruce Wayne")
+add_role("The Dark Knight Rises", "Gary Oldman", "Commissioner Gordon")
+add_role("The Dark Knight Rises", "Tom Hardy", "Bane")
+add_role("The Dark Knight Rises", "Joseph Gordon-Levitt", "John Blake")
+add_role("The Dark Knight Rises", "Anne Hathaway", "Selina Kyle")
+#Agent
+agent = Agent.new
+agent["name"] = "Ari Emanuel"
+agent.save
+
+bale = Actor.find_by({"name" => "Christian Bale"})
+bale["agent_id"] = Agent.find_by({"name" => "Ari Emanuel"})["id"]
+bale.save
+
 # - Query the data and loop through the results to display output similar to the
 #   sample "report" below. (10 points)
+puts "Movies"
+puts "======"
+puts ""
+
+movies = Movie.all
+for movie in movies
+  studio = Studio.find_by({"id" => movie["studio_id"]})
+  puts "#{movie["title"]}  #{movie["year_released"]}  #{movie["rated"]}  #{studio["name"]}"
+end
+
+puts ""
+puts "Top Cast"
+puts "========"
+puts ""
+
+roles = Role.all
+for role in roles
+  movie = Movie.find_by({"id" => role["movie_id"]})
+  actor = Actor.find_by({"id" => role["actor_id"]})
+  puts "#{movie["title"]}  #{actor["name"]}  #{role["character_name"]}"
+end
+
+puts ""
+puts "Represented by agent"
+puts "===================="
+puts ""
+
+actors = Actor.where({"agent_id" => Agent.find_by({"name" => "Ari Emanuel"})["id"]})
+for actor in actors
+  puts actor["name"]
+end
 # - You are welcome to use external resources for help with the assignment (including
 #   colleagues, AI, internet search, etc). However, the solution you submit must
 #   utilize the skills and strategies covered in class. Alternate solutions which
@@ -87,27 +195,19 @@
 # TODO!
 
 # Prints a header for the movies output
-puts "Movies"
-puts "======"
-puts ""
+
 
 # Query the movies data and loop through the results to display the movies output.
 # TODO!
 
 # Prints a header for the cast output
-puts ""
-puts "Top Cast"
-puts "========"
-puts ""
+
 
 # Query the cast data and loop through the results to display the cast output for each movie.
 # TODO!
 
 # Prints a header for the agent's list of represented actors output
-puts ""
-puts "Represented by agent"
-puts "===================="
-puts ""
+
 
 # Query the actor data and loop through the results to display the agent's list of represented actors output.
 # TODO!
